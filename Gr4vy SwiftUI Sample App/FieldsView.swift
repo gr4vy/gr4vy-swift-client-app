@@ -508,7 +508,6 @@ struct FieldsView: View {
                         case .threeDSError(let message):
                             self.showErrorResponse(errorMessage: "3DS error", errorDetails: ["description": message])
                         case .tokenizeInProgress:
-                            // The first call is still running and returns its own result.
                             break
                         case .uiContextError(let message):
                             self.showErrorResponse(errorMessage: "UI error", errorDetails: ["description": message])
