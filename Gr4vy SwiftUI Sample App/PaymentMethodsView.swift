@@ -269,6 +269,8 @@ struct PaymentMethodsView: View {
                             self.errorMessage = "Decoding error: \(message)"
                         case .threeDSError(let message):
                             self.errorMessage = "3DS error: \(message)"
+                        case .tokenizeInProgress:
+                            self.errorMessage = "A 3DS tokenize is already running for this session"
                         case .uiContextError(let message):
                             self.errorMessage = "UI error: \(message)"
                         }
