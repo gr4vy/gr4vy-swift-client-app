@@ -483,6 +483,7 @@ struct FieldsView: View {
             preferredScheme: trimmedPreferredScheme.isEmpty ? nil : trimmedPreferredScheme
         ) { result in
             Task { @MainActor in
+                if case .failure(Gr4vyError.tokenizeInProgress) = result { return }
                 isLoading = false
                 
                 switch result {
