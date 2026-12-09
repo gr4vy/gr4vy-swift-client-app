@@ -507,6 +507,8 @@ struct FieldsView: View {
                             self.showErrorResponse(errorMessage: "Decoding error", errorDetails: ["description": message])
                         case .threeDSError(let message):
                             self.showErrorResponse(errorMessage: "3DS error", errorDetails: ["description": message])
+                        case .tokenizeInProgress:
+                            break
                         case .uiContextError(let message):
                             self.showErrorResponse(errorMessage: "UI error", errorDetails: ["description": message])
                         }
