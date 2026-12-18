@@ -93,12 +93,14 @@ The Tokenize screen includes comprehensive 3DS authentication features:
 - **Test Cards**: Pre-configured test cards for both flows:
   - **Frictionless Flow**: Cards that complete authentication without challenge (Visa, Mastercard, Amex, Diners, JCB)
   - **Challenge Flow**: Cards that trigger authentication challenge screens (Visa, Mastercard, Amex, Diners, JCB)
-- **UI Customization**: Three built-in themes for 3DS challenge screens:
+- **UI Customization**: Four built-in themes for 3DS challenge screens:
   - Red/Blue theme
   - Orange/Purple theme
   - Green/Yellow theme
+  - Light/Dark Check theme, whose header names the variant in use ("LIGHT THEME" or "DARK THEME")
   - Each theme supports both light and dark modes
-- **Timeout Configuration**: Configurable SDK max timeout (in seconds)
+- **Timeout Configuration**: Configurable SDK max timeout (in minutes, 5–99, default 5)
+- **Challenge Presenter**: The `fields_challenge_presenter` setting picks where the challenge is presented: `auto` (default) on the top view controller, `host` through the `Gr4vyThreeDSPresentationContext` that `ContentView` attaches with `gr4vyThreeDSHost(_:)`, or `unattached` through a context no view has attached. It has no control in the app; gr4vy-swift's `scripts/qa/ios-seed.sh` sets it with `PRESENTER=`
 - **Enhanced Response Data**: Returns authentication details including:
   - `tokenized`: Whether the payment method was successfully tokenized
   - `authentication.attempted`: Whether 3DS authentication was attempted
