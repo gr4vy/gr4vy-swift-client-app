@@ -5,8 +5,11 @@
 //
 
 import SwiftUI
+import gr4vy_swift
 
 struct ContentView: View {
+    @StateObject private var threeDSContext = Gr4vyThreeDSPresentationContext()
+
     var body: some View {
         TabView {
             NavigationStack {
@@ -25,6 +28,8 @@ struct ContentView: View {
                 Text("Admin")
             }
         }
+        .gr4vyThreeDSHost(threeDSContext)
+        .environmentObject(threeDSContext)
     }
 }
 

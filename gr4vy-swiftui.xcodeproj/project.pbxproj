@@ -431,7 +431,7 @@
 			repositoryURL = "https://github.com/gr4vy/gr4vy-swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 2.1.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
