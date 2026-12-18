@@ -160,6 +160,9 @@ struct FieldsView: View {
     // Minutes, like the SDK parameter. A new key: the old "fields_sdk_max_timeout" held seconds ("300").
     @AppStorage("fields_sdk_max_timeout_minutes") private var sdkMaxTimeout: String = "5"
     @AppStorage("fields_preferred_scheme") private var preferredScheme: String = ""
+    @AppStorage("fields_challenge_presenter") private var challengePresenter: String = "auto"
+    @EnvironmentObject private var threeDSContext: Gr4vyThreeDSPresentationContext
+    @StateObject private var unattachedContext = Gr4vyThreeDSPresentationContext()
     
     private var selectedTestCard: TestCard {
         TestCard(rawValue: selectedTestCardRaw) ?? .custom
@@ -474,14 +477,7 @@ struct FieldsView: View {
         let timeoutMinutes = min(max(Int(sdkMaxTimeout.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 5, 5), 99)
         let trimmedPreferredScheme = preferredScheme.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        gr4vy.tokenize(
-            checkoutSessionId: checkoutSessionId.trimmingCharacters(in: .whitespacesAndNewlines),
-            cardData: cardData,
-            sdkMaxTimeoutMinutes: timeoutMinutes,
-            authenticate: authenticate,
-            uiCustomization: uiCustomizationForTheme(selectedTheme),
-            preferredScheme: trimmedPreferredScheme.isEmpty ? nil : trimmedPreferredScheme
-        ) { result in
+        let completion: (Result<Gr4vyTokenizeResult, Error>) -> Void = { result in
             Task { @MainActor in
                 if case .failure(Gr4vyError.tokenizeInProgress) = result { return }
                 isLoading = false
@@ -518,6 +514,33 @@ struct FieldsView: View {
                     }
                 }
             }
+        }
+
+        print("[QA] challenge presenter: \(challengePresenter)")
+        let sessionId = checkoutSessionId.trimmingCharacters(in: .whitespacesAndNewlines)
+        let scheme = trimmedPreferredScheme.isEmpty ? nil : trimmedPreferredScheme
+        switch challengePresenter {
+        case "host", "unattached":
+            gr4vy.tokenize(
+                checkoutSessionId: sessionId,
+                cardData: cardData,
+                presentationContext: challengePresenter == "host" ? threeDSContext : unattachedContext,
+                sdkMaxTimeoutMinutes: timeoutMinutes,
+                authenticate: authenticate,
+                uiCustomization: uiCustomizationForTheme(selectedTheme),
+                preferredScheme: scheme,
+                completion: completion
+            )
+        default:
+            gr4vy.tokenize(
+                checkoutSessionId: sessionId,
+                cardData: cardData,
+                sdkMaxTimeoutMinutes: timeoutMinutes,
+                authenticate: authenticate,
+                uiCustomization: uiCustomizationForTheme(selectedTheme),
+                preferredScheme: scheme,
+                completion: completion
+            )
         }
     }
     
@@ -995,5 +1018,6 @@ extension View {
 #Preview {
     NavigationStack {
         FieldsView()
+            .environmentObject(Gr4vyThreeDSPresentationContext())
     }
 }
