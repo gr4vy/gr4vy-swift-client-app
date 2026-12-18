@@ -5,6 +5,7 @@
 //
 
 import SwiftUI
+import gr4vy_swift
 
 struct HomeView: View {
     var body: some View {
@@ -70,4 +71,5 @@ struct ButtonView: View {
     NavigationStack {
         HomeView()
     }
+    .environmentObject(Gr4vyThreeDSPresentationContext())
 }
